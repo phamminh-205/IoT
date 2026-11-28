@@ -1,0 +1,13 @@
+{
+  "name": "iot-smart-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IoT Smart Monitor Project - Báo cáo BTL IoT",
+  "scripts": {
+    "dev": "npx -y concurrently -k -p \"[{name}]\" -n \"BACKEND,FRONTEND\" -c \"cyan,magenta\" \"npm --silent --prefix backend run dev\" \"npm --silent --prefix frontend run dev\"",
+    "start": "npm run dev",
+    "backend": "npm --silent --prefix backend run dev",
+    "frontend": "npm --silent --prefix frontend run dev",
+    "simulator": "cd mqtt-esp32-docker && docker compose run --rm hardware"
+  }
+}

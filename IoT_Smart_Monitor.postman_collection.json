@@ -1,0 +1,903 @@
+{
+  "info": {
+    "_postman_id": "a89c25f1-39bc-4b36-9b87-73d2a7c4193b",
+    "name": "IoT Smart Monitor API Collection",
+    "description": "Bộ sưu tập Postman Collection chuẩn RESTful cho Hệ thống IoT Smart Monitor (Giám sát vi khí hậu & điều khiển 3 thiết bị ESP32 WROOM-32). Toàn bộ API đều yêu cầu Header xác thực Authorization: Bearer {{authToken}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "iot_smart_monitor_token_2026",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "02. Quản lý Thiết bị (Devices)",
+      "description": "Nhóm API truy vấn và điều khiển 3 thiết bị chấp hành (LED1, LED2, LED3). Yêu cầu Bearer Token.",
+      "item": [
+        {
+          "name": "2.1 Lấy danh sách thiết bị (GET /api/devices)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Danh sách có 3 thiết bị LED1, LED2, LED3\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data.length).to.be.at.least(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/devices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "devices"
+              ]
+            },
+            "description": "Lấy danh sách thiết bị với mã định danh cố định LED1 (Đèn 1), LED2 (Đèn 2), LED3 (Đèn 3)."
+          }
+        },
+        {
+          "name": "2.2 Chi tiết thiết bị Đèn 1 (GET /api/devices/1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Thiết bị là Đèn 1 với mã LED1\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data.code).to.eql(\"LED1\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/devices/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "devices",
+                "1"
+              ]
+            },
+            "description": "Lấy chi tiết trạng thái của Đèn 1 (LED1)."
+          }
+        },
+        {
+          "name": "2.3 Bật Đèn 1 - LED1 (POST /api/devices/1/commands)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Trả về trạng thái LOADING đang chờ phần cứng\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.status).to.eql(\"LOADING\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"ON\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/devices/1/commands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "devices",
+                "1",
+                "commands"
+              ]
+            },
+            "description": "Gửi lệnh bật Đèn 1 qua MQTT kèm retain: true. Nếu phần cứng chưa cắm, trạng thái trả về là LOADING và lưu trong action_history."
+          }
+        },
+        {
+          "name": "2.4 Tắt Đèn 1 - LED1 (POST /api/devices/1/commands)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Trả về trạng thái LOADING đang chờ phần cứng\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.status).to.eql(\"LOADING\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"OFF\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/devices/1/commands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "devices",
+                "1",
+                "commands"
+              ]
+            },
+            "description": "Gửi lệnh tắt Đèn 1 qua MQTT kèm retain: true."
+          }
+        },
+        {
+          "name": "2.5 Bật Đèn 2 - LED2 (POST /api/devices/2/commands)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"ON\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/devices/2/commands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "devices",
+                "2",
+                "commands"
+              ]
+            },
+            "description": "Điều khiển bật Đèn 2 (LED2)."
+          }
+        },
+        {
+          "name": "2.6 Bật Đèn 3 - LED3 (POST /api/devices/3/commands)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"ON\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/devices/3/commands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "devices",
+                "3",
+                "commands"
+              ]
+            },
+            "description": "Điều khiển bật Đèn 3 (LED3)."
+          }
+        },
+        {
+          "name": "2.7 Kiểm tra chặn khi không có Token (GET /api/devices)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về mã lỗi HTTP 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/devices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "devices"
+              ]
+            },
+            "description": "Kiểm thử cơ chế bảo vệ: Không truyền Header Authorization sẽ bị chặn với mã lỗi HTTP 401."
+          }
+        },
+        {
+          "name": "2.8 Kiểm tra chặn khi Token không đúng (GET /api/devices)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về mã lỗi HTTP 403 Forbidden\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "wrong_secret_token_123",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/devices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "devices"
+              ]
+            },
+            "description": "Kiểm thử cơ chế bảo vệ: Truyền Token sai sẽ bị từ chối với mã lỗi HTTP 403."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Cảm biến & Dữ liệu đo (Sensors)",
+      "description": "Nhóm API truy vấn dữ liệu đo vi khí hậu: Nhiệt độ (TEM01), Độ ẩm (MOIS01), Ánh sáng (LIGHT01). Yêu cầu Bearer Token.",
+      "item": [
+        {
+          "name": "3.1 Danh mục cảm biến (GET /api/sensors)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Danh sách có 3 cảm biến TEM01, MOIS01, LIGHT01\", function () {",
+                  "    var json = pm.response.json();",
+                  "    var codes = json.data.map(function(s) { return s.sensor_code; });",
+                  "    pm.expect(codes).to.include.members([\"TEM01\", \"MOIS01\", \"LIGHT01\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sensors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sensors"
+              ]
+            },
+            "description": "Lấy danh mục các cảm biến trong hệ thống."
+          }
+        },
+        {
+          "name": "3.2 Dữ liệu đo cảm biến - Phân trang (GET /api/sensors/data)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Mỗi bản ghi có ID cảm biến cố định TEM01/MOIS01/LIGHT01/DUST01\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data.length).to.be.above(0);",
+                  "    var first = json.data[0];",
+                  "    pm.expect([\"TEM01\", \"MOIS01\", \"LIGHT01\", \"DUST01\"]).to.include(first.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sensors/data?page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sensors",
+                "data"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Lấy danh sách dữ liệu đo cảm biến theo trang với id cảm biến cố định (LIGHT01, TEM01, MOIS01)."
+          }
+        },
+        {
+          "name": "3.3 Lọc dữ liệu Cảm biến Nhiệt độ TEM01 (GET /api/sensors/data)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sensors/data?sensor_type=TEMPERATURE&page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sensors",
+                "data"
+              ],
+              "query": [
+                {
+                  "key": "sensor_type",
+                  "value": "TEMPERATURE"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Lọc danh sách chỉ lấy các bản ghi đo nhiệt độ (TEM01)."
+          }
+        },
+        {
+          "name": "3.4 Lọc dữ liệu Cảm biến Độ ẩm MOIS01 (GET /api/sensors/data)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sensors/data?sensor_type=HUMIDITY&page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sensors",
+                "data"
+              ],
+              "query": [
+                {
+                  "key": "sensor_type",
+                  "value": "HUMIDITY"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Lọc danh sách chỉ lấy các bản ghi đo độ ẩm (MOIS01)."
+          }
+        },
+        {
+          "name": "3.5 Lọc dữ liệu Cảm biến Ánh sáng LIGHT01 (GET /api/sensors/data)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sensors/data?sensor_type=LIGHT&page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sensors",
+                "data"
+              ],
+              "query": [
+                {
+                  "key": "sensor_type",
+                  "value": "LIGHT"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Lọc danh sách chỉ lấy các bản ghi đo ánh sáng (LIGHT01)."
+          }
+        },
+        {
+          "name": "3.6 Dữ liệu vẽ biểu đồ Dashboard (GET /api/sensors/chart)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Trả về mảng chuỗi dữ liệu 3 cảm biến\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data.temps).to.be.an(\"array\");",
+                  "    pm.expect(json.data.hums).to.be.an(\"array\");",
+                  "    pm.expect(json.data.lights).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sensors/chart?limit=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sensors",
+                "chart"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "Lấy các mốc dữ liệu đo mới nhất để vẽ biểu đồ trực quan đa trục trên Dashboard."
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Lịch sử & Thống kê (History & Stats)",
+      "description": "Nhóm API truy vấn lịch sử thao tác bật/tắt thiết bị và số liệu thống kê tổng quan. Yêu cầu Bearer Token.",
+      "item": [
+        {
+          "name": "4.1 Số liệu thống kê tổng quan (GET /api/stats)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Chứa đủ 4 chỉ số thống kê\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data).to.have.property(\"totalDevices\");",
+                  "    pm.expect(json.data).to.have.property(\"avgTemp\");",
+                  "    pm.expect(json.data).to.have.property(\"avgHumidity\");",
+                  "    pm.expect(json.data).to.have.property(\"avgLight\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats"
+              ]
+            },
+            "description": "Lấy số liệu tổng quan phục vụ 4 widget đầu trang Dashboard."
+          }
+        },
+        {
+          "name": "4.2 Lịch sử thao tác - Phân trang (GET /api/actions)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"ID thiết bị trong lịch sử là LED1, LED2, hoặc LED3\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data.length).to.be.above(0);",
+                  "    var first = json.data[0];",
+                  "    pm.expect([\"LED1\", \"LED2\", \"LED3\"]).to.include(first.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actions?page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "actions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Lấy danh sách lịch sử thao tác bật/tắt thiết bị với id thiết bị cố định (LED1, LED2, LED3)."
+          }
+        },
+        {
+          "name": "4.3 Lọc lịch sử thiết bị Đèn 1 (LED1) (GET /api/actions)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actions?deviceName=Đèn 1&page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "actions"
+              ],
+              "query": [
+                {
+                  "key": "deviceName",
+                  "value": "Đèn 1"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Lọc lịch sử thao tác chỉ của Đèn 1."
+          }
+        },
+        {
+          "name": "4.4 Lọc lịch sử các lệnh có trạng thái LOADING (GET /api/actions)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actions?status=LOADING&page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "actions"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "LOADING"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Lọc lịch sử các thao tác chưa được phần cứng phản hồi (trạng thái LOADING)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Màn hình mới (Random Sensors & 3 LED Cảnh báo)",
+      "description": "Nhóm API phục vụ Màn hình Mới hoàn toàn độc lập: 3 cảm biến ngẫu nhiên (0-11, 0-101, 0-1001) và 3 LED cảnh báo (LED4, LED5, LED6).",
+      "item": [
+        {
+          "name": "5.1 Lấy dữ liệu mới nhất (GET /api/random-sensors/latest)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/random-sensors/latest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "random-sensors",
+                "latest"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.2 Lấy lịch sử đo 3 cảm biến (GET /api/random-sensors/data)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/random-sensors/data?page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "random-sensors",
+                "data"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "sensor_code",
+                  "value": "R_SENS_1",
+                  "disabled": true
+                },
+                {
+                  "key": "is_alert",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.3 Lấy chuỗi đồ thị thời gian thực (GET /api/random-sensors/chart)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/random-sensors/chart?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "random-sensors",
+                "chart"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.4 Lấy danh sách 3 LED mới (GET /api/random-devices)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/random-devices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "random-devices"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.5 Điều khiển thủ công LED mới (POST /api/random-devices/:code/commands)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"BLINK\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/random-devices/LED4/commands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "random-devices",
+                "LED4",
+                "commands"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.6 Kích hoạt tạo ngẫu nhiên từ server (POST /api/random-sensors/simulate)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/random-sensors/simulate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "random-sensors",
+                "simulate"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
